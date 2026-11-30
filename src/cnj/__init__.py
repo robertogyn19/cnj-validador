@@ -10,6 +10,16 @@ Formato: NNNNNNN-DD.AAAA.J.TR.OOOO
 - OOOO: unidade de origem
 """
 
+import re
+
+# [0-9] e não \d: \d também casa dígitos não ASCII (ex.: arábico-índicos).
+_COM_MASCARA = re.compile(
+    r"([0-9]{7})-([0-9]{2})\.([0-9]{4})\.([0-9])\.([0-9]{2})\.([0-9]{4})"
+)
+_SEM_MASCARA = re.compile(
+    r"([0-9]{7})([0-9]{2})([0-9]{4})([0-9])([0-9]{2})([0-9]{4})"
+)
+
 
 class NumeroCNJInvalido(ValueError):
     """Entrada que não pode ser um número CNJ."""
@@ -21,5 +31,19 @@ def formatar(digitos: str) -> str:
 
 
 def validar(numero: str) -> bool:
-    """Diz se o número (com ou sem máscara) tem dígito verificador correto."""
-    raise NotImplementedError
+    """Diz se o número (com ou sem máscara) tem dígito verificador correto.
+
+    Aceita só a máscara completa ou os 20 dígitos corridos; qualquer outra
+    entrada (inclusive tipos que não sejam ``str``) devolve ``False``.
+    """
+    if not isinstance(numero, str):
+        return False
+    casamento = _COM_MASCARA.fullmatch(numero) or _SEM_MASCARA.fullmatch(numero)
+    if casamento is None:
+        return False
+    n, dv, ano, segmento, tribunal, origem = casamento.groups()
+    if segmento == "0":
+        return False
+    # Anexo VIII da Resolução 65: com o DV movido para o fim, o número
+    # NNNNNNN AAAA J TR OOOO DD tem de deixar resto 1 na divisão por 97.
+    return int(n + ano + segmento + tribunal + origem + dv) % 97 == 1
