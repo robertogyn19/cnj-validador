@@ -44,6 +44,8 @@ def validar(numero: str) -> bool:
     n, dv, ano, segmento, tribunal, origem = casamento.groups()
     if segmento == "0":
         return False
-    # Anexo VIII da Resolução 65: com o DV movido para o fim, o número
-    # NNNNNNN AAAA J TR OOOO DD tem de deixar resto 1 na divisão por 97.
-    return int(n + ano + segmento + tribunal + origem + dv) % 97 == 1
+    # Anexo VIII da Resolução 65, itens III e IV: DV = 98 - (base * 100 mod 97),
+    # com base = NNNNNNN AAAA J TR OOOO. Compara-se o DV exato: conferir só
+    # "resto 1" (item VI) aceitaria também 00, 01 e 99, congruentes a 97, 98 e 02.
+    base = int(n + ano + segmento + tribunal + origem)
+    return int(dv) == 98 - (base * 100) % 97

@@ -36,3 +36,26 @@ def test_casos_da_issue(numero, esperado):
 )
 def test_entrada_invalida_retorna_false_sem_excecao(entrada):
     assert cnj.validar(entrada) is False
+
+
+# Revisão do PR #3: o DV calculado pelo Anexo VIII (98 - resto) vai de 02 a 98.
+# Conferir só "resto 1" aceitava também o DV separado por 97 (00, 01, 99).
+LIMITES_DO_DV = [
+    ("0000043-97.2026.8.09.0001", True),
+    ("0000043-00.2026.8.09.0001", False),
+    ("0000030-98.2026.8.09.0001", True),
+    ("0000030-01.2026.8.09.0001", False),
+    ("0000017-02.2026.8.09.0001", True),
+    ("0000017-99.2026.8.09.0001", False),
+]
+
+
+@pytest.mark.parametrize(("numero", "esperado"), LIMITES_DO_DV)
+def test_limites_do_dv_com_mascara(numero, esperado):
+    assert cnj.validar(numero) is esperado
+
+
+@pytest.mark.parametrize(("numero", "esperado"), LIMITES_DO_DV)
+def test_limites_do_dv_sem_mascara(numero, esperado):
+    digitos = numero.replace("-", "").replace(".", "")
+    assert cnj.validar(digitos) is esperado
