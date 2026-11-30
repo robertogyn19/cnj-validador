@@ -16,8 +16,20 @@ class NumeroCNJInvalido(ValueError):
 
 
 def formatar(digitos: str) -> str:
-    """Recebe os 20 dígitos e devolve o número com a máscara."""
-    raise NotImplementedError
+    """Recebe os 20 dígitos e devolve o número com a máscara.
+
+    Não confere o dígito verificador: para isso, use ``validar``.
+
+    >>> formatar("00000014820268090001")
+    '0000001-48.2026.8.09.0001'
+    """
+    # isascii() evita aceitar dígitos Unicode (ex.: "١"), que isdigit() aceita.
+    if len(digitos) != 20 or not (digitos.isascii() and digitos.isdigit()):
+        raise NumeroCNJInvalido(
+            f"esperados exatamente 20 dígitos, recebido: {digitos!r}"
+        )
+    d = digitos
+    return f"{d[:7]}-{d[7:9]}.{d[9:13]}.{d[13]}.{d[14:16]}.{d[16:]}"
 
 
 def validar(numero: str) -> bool:
