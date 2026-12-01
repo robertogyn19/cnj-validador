@@ -10,14 +10,26 @@ Formato: NNNNNNN-DD.AAAA.J.TR.OOOO
 - OOOO: unidade de origem
 """
 
+import re
+
+_VINTE_DIGITOS = re.compile(r"[0-9]{20}")
+
 
 class NumeroCNJInvalido(ValueError):
     """Entrada que não pode ser um número CNJ."""
 
 
 def formatar(digitos: str) -> str:
-    """Recebe os 20 dígitos e devolve o número com a máscara."""
-    raise NotImplementedError
+    """Recebe os 20 dígitos e devolve o número com a máscara.
+
+    Não confere o dígito verificador; para isso use ``validar``.
+    """
+    if not isinstance(digitos, str) or not _VINTE_DIGITOS.fullmatch(digitos):
+        raise NumeroCNJInvalido(
+            f"esperados exatamente 20 dígitos (0-9), recebido {digitos!r}"
+        )
+    d = digitos
+    return f"{d[:7]}-{d[7:9]}.{d[9:13]}.{d[13]}.{d[14:16]}.{d[16:]}"
 
 
 def validar(numero: str) -> bool:
