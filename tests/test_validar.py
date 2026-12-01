@@ -49,6 +49,7 @@ def test_dv_congruente_mod_97_nao_vale(valido, congruente):
         "0000001-48-2026-8-09-0001",  # separadores errados
         "0000001-48.2026.8.09-0001",  # separador errado só no fim
         "٠٠٠٠٠٠١٤٨٢٠٢٦٨٠٩٠٠٠١",  # dígitos arábico-índicos (não ASCII)
+        "٠٠٠٠٠٠١-٤٨.٢٠٢٦.٨.٠٩.٠٠٠١",  # idem, com máscara
     ],
 )
 def test_formas_invalidas_retornam_false(numero):
