@@ -10,6 +10,14 @@ Formato: NNNNNNN-DD.AAAA.J.TR.OOOO
 - OOOO: unidade de origem
 """
 
+import re
+
+# [0-9] em vez de \d: \d aceita dígitos Unicode (ex.: "١").
+_COM_MASCARA = re.compile(
+    r"([0-9]{7})-([0-9]{2})\.([0-9]{4})\.([0-9])\.([0-9]{2})\.([0-9]{4})"
+)
+_SEM_MASCARA = re.compile(r"([0-9]{7})([0-9]{2})([0-9]{4})([0-9])([0-9]{2})([0-9]{4})")
+
 
 class NumeroCNJInvalido(ValueError):
     """Entrada que não pode ser um número CNJ."""
@@ -21,5 +29,19 @@ def formatar(digitos: str) -> str:
 
 
 def validar(numero: str) -> bool:
-    """Diz se o número (com ou sem máscara) tem dígito verificador correto."""
-    raise NotImplementedError
+    """Diz se o número (com ou sem máscara) tem dígito verificador correto.
+
+    Aceita só a máscara completa ou os 20 dígitos. Qualquer outra entrada
+    devolve ``False``, sem levantar exceção.
+    """
+    if not isinstance(numero, str):
+        return False
+    partes = _COM_MASCARA.fullmatch(numero) or _SEM_MASCARA.fullmatch(numero)
+    if partes is None:
+        return False
+    sequencial, dv, ano, segmento, tribunal, origem = partes.groups()
+    if segmento == "0":
+        return False
+    # Anexo da Resolução CNJ 65/2008 (ISO 7064 MOD 97-10): com o DV
+    # deslocado para o fim, o número inteiro deixa resto 1 na divisão por 97.
+    return int(sequencial + ano + segmento + tribunal + origem + dv) % 97 == 1
