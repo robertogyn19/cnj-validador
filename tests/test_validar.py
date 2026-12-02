@@ -17,6 +17,11 @@ import cnj
         "0710802-11.2024.4.01.0000",
         "5000123-78.2023.5.18.0001",
         "00000014820268090001",  # só os 20 dígitos
+        # DV canônico nos extremos da faixa 02..98 do anexo: cada um tem um
+        # "gêmeo" (99, 00, 01) que também deixa resto 1 e deve ser recusado.
+        pytest.param("0000017-02.2026.8.09.0001", id="dv-02"),
+        pytest.param("0000043-97.2026.8.09.0001", id="dv-97"),
+        pytest.param("0000030-98.2026.8.09.0001", id="dv-98"),
     ],
 )
 def test_validos(numero):
@@ -31,6 +36,12 @@ def test_validos(numero):
         pytest.param("000000A-48.2026.8.09.0001", id="letra"),
         pytest.param("0000001-17.2026.0.09.0001", id="segmento-0"),
         pytest.param("000000148.2026.8.09.0001", id="mascara-parcial"),
+        # DV fora da faixa 02..98: resto 1 na divisão por 97, mas não é o DV
+        # que o anexo da Resolução 65 calcula (98 - resto).
+        pytest.param("0000017-99.2026.8.09.0001", id="dv-gemeo-99"),
+        pytest.param("00000179920268090001", id="dv-gemeo-99-sem-mascara"),
+        pytest.param("0000043-00.2026.8.09.0001", id="dv-gemeo-00"),
+        pytest.param("0000030-01.2026.8.09.0001", id="dv-gemeo-01"),
     ],
 )
 def test_invalidos(numero):

@@ -37,10 +37,12 @@ def validar(numero: str) -> bool:
     n, dv, ano, segmento, tribunal, origem = m.groups()
     if segmento == "0":
         return False
-    # Anexo da Resolução CNJ nº 65/2008 (ISO 7064 MOD 97-10): com o DV
-    # deslocado para o fim, o número inteiro deve deixar resto 1 na divisão
-    # por 97.
-    return int(n + ano + segmento + tribunal + origem + dv) % 97 == 1
+    # Anexo da Resolução CNJ nº 65/2008 (ISO 7064 MOD 97-10): o DV é
+    # 98 - (N AAAA J TR OOOO 00) mod 97, sempre na faixa 02..98. Comparar com
+    # o DV calculado, e não só checar resto 1 com o DV no fim, porque 99, 00
+    # e 01 também deixam resto 1 quando o canônico é 02, 97 ou 98.
+    resto = int(n + ano + segmento + tribunal + origem + "00") % 97
+    return int(dv) == 98 - resto
 
 
 # [0-9] e não \d: \d casa dígitos Unicode (ex.: árabe-índicos).
