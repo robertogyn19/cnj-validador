@@ -49,3 +49,20 @@ def test_invalidos(numero, motivo):
 def test_entrada_fora_do_formato_devolve_false_sem_excecao(entrada):
     assert cnj.validar(entrada) is False
 
+
+# DVs que diferem do calculado por 97 (00/97, 01/98, 02/99) deixam o mesmo
+# resto na divisão por 97; só o DV calculado pelo anexo é válido.
+@pytest.mark.parametrize(
+    "valido, congruente",
+    [
+        ("0000030-98.2026.8.09.0001", "0000030-01.2026.8.09.0001"),
+        ("0000043-97.2026.8.09.0001", "0000043-00.2026.8.09.0001"),
+        ("0000017-02.2026.8.09.0001", "0000017-99.2026.8.09.0001"),
+    ],
+)
+@pytest.mark.parametrize("com_mascara", [True, False], ids=["com_mascara", "sem_mascara"])
+def test_dv_congruente_mod_97_e_rejeitado(valido, congruente, com_mascara):
+    if not com_mascara:
+        valido, congruente = (n.replace("-", "").replace(".", "") for n in (valido, congruente))
+    assert cnj.validar(valido) is True
+    assert cnj.validar(congruente) is False

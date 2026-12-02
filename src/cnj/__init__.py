@@ -42,6 +42,8 @@ def validar(numero: str) -> bool:
     sequencial, dv, ano, segmento, tribunal, origem = partes.groups()
     if segmento == "0":
         return False
-    # Anexo da Resolução CNJ 65/2008 (ISO 7064 MOD 97-10): com o DV
-    # deslocado para o fim, o número inteiro deixa resto 1 na divisão por 97.
-    return int(sequencial + ano + segmento + tribunal + origem + dv) % 97 == 1
+    # Anexo VIII da Resolução CNJ 65/2008 (ISO 7064 MOD 97-10), itens III-IV:
+    # DV = 98 - (NNNNNNNAAAAJTROOOO00 mod 97). Comparar com o DV recalculado,
+    # e não só conferir resto 1, porque 00/97, 01/98 e 02/99 deixam o mesmo resto.
+    calculado = 98 - int(sequencial + ano + segmento + tribunal + origem + "00") % 97
+    return int(dv) == calculado
