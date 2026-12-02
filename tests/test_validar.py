@@ -27,6 +27,8 @@ def test_validos(numero):
         ("000000A-48.2026.8.09.0001", "letra"),
         ("0000001-17.2026.0.09.0001", "segmento 0"),
         ("000000148.2026.8.09.0001", "máscara parcial"),
+        ("00000014920268090001", "DV trocado sem máscara"),
+        ("0000001-47.2026.8.09.0001", "DV trocado com resto 0"),
     ],
 )
 def test_invalidos(numero, motivo):
@@ -46,3 +48,4 @@ def test_invalidos(numero, motivo):
 )
 def test_entrada_fora_do_formato_devolve_false_sem_excecao(entrada):
     assert cnj.validar(entrada) is False
+
